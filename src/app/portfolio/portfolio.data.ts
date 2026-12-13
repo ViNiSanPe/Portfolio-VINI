@@ -54,7 +54,6 @@ export const profile = {
     'Engenheiro de Software e estudante de Inteligência Artificial na FIAP. Desenvolvo soluções que conectam engenharia, pensamento crítico, arquitetura e visão de negócio.',
   email: 'vini.dos.s.p@outlook.com.br',
   phone: '+55 11 94300-0509',
-  phoneHref: 'tel:+5511943000509',
   whatsapp: 'https://wa.me/5511943000509',
   location: 'São Paulo — SP, Brasil',
   linkedin: 'https://www.linkedin.com/in/vini-dos-santos-pereira/',

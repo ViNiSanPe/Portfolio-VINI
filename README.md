@@ -1,59 +1,34 @@
-# Vspportfolio3
+# Vini dos Santos · Portfólio profissional
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+Portfólio em português brasileiro com experiência profissional, estudos de caso de engenharia, formação em Inteligência Artificial e canais de contato.
 
-## Development server
+## Desenvolvimento
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- Angular 22 e Angular CLI, TypeScript 6 em modo estrito, SCSS, Signals e Vitest.
+- Node.js 24.15+ na linha 24 e npm. A [tabela oficial do Angular](https://angular.dev/reference/versions) lista as demais linhas compatíveis.
+- Three.js com carregamento sob demanda para o Hero. Os demais elementos geométricos usam CSS e SVG.
 
 ```bash
-ng generate component component-name
+npm ci
+npm start
+npm test -- --watch=false
+npm run build
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+O servidor de desenvolvimento abre em `http://localhost:4200`. Hospede o conteúdo de `dist/vspportfolio3/browser/` em um serviço de arquivos estáticos. Para publicar em um subdiretório, use o `--base-href /subdiretorio/` correspondente. Toda a renderização acontece no navegador. SSR, SSG, prerenderização e hidratação estão fora do escopo desta versão.
 
-```bash
-ng generate --help
-```
+## Estrutura e atualizações
 
-## Building
+- `src/app/portfolio/portfolio.data.ts` contém o perfil, contatos, experiências, projetos, competências, formação, certificações e voluntariado. As métricas ficam nos registros de origem, com a descrição do que foi medido.
+- `src/app/portfolio/portfolio.*` reúne o layout, a navegação e o progresso de leitura. `hero.*`, `project-case.*`, `hero-scene.ts` e `orbital-renderer.ts` concentram a apresentação do Hero, os estudos de caso e a cena WebGL.
+- `src/styles.scss` concentra a paleta, fontes locais, estilos responsivos e movimento. `src/index.html` contém os metadados da página.
+- **Retrato.** Substitua `public/images/profile.png` para atualizar a foto do Hero. Ajuste `--portrait-position` em `.portrait` para configurar o recorte. Em caso de falha de carregamento, o Hero exibe um monograma em texto.
+- **Currículo.** Substitua `public/documents/curriculo-vini-santos.pdf` pelo PDF original atualizado. O caminho e o nome do download ficam em `assets.resume`. Os botões aparecem após a verificação da assinatura do PDF. O hosting pode responder com o PDF inteiro ou aceitar a requisição de intervalo de bytes.
+- **Projetos.** Acrescente uma entrada a `projects`. Os campos `image` (caminho em `public/`, dimensões e texto alternativo), `repository` e `demo` são opcionais. Os grafismos atuais representam conceitos de engenharia.
+- **Certificações.** Edite `certifications`. Adicione `asset` e `verification` quando houver arquivo ou URL oficial.
 
-To build the project run:
+## Acessibilidade e desempenho
 
-```bash
-ng build
-```
+A navegação usa âncoras e links nativos, indicadores visíveis de foco, menu móvel com Escape, detalhes expansíveis por teclado e retorno acessível ao copiar o e-mail. A área de transferência depende de HTTPS ou localhost. Os canais externos seguem as configurações do navegador e do dispositivo.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+O controle de movimento pausa as animações, e o site respeita `prefers-reduced-motion`. Para desativar WebGL em todas as telas, ajuste `assets.enableThree` para `false`. A cena é carregada em telas de pelo menos 900 px quando visível e compatível, evita dispositivos com até quatro núcleos lógicos e respeita o modo de economia de dados quando disponível. A animação WebGL é pausada fora da tela e quando a aba está oculta. A composição estática permanece disponível em qualquer dispositivo.

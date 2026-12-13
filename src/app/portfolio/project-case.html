@@ -1,0 +1,92 @@
+@let item = project();
+<article class="project-case">
+  <div class="project-intro">
+    <div>
+      <p class="eyebrow">{{ item.category }}</p>
+      <h3>{{ item.name }}</h3>
+      <p class="project-subtitle">{{ item.subtitle }}</p>
+    </div>
+    @if (item.image; as image) {
+      <img
+        class="project-image"
+        [ngSrc]="image.src"
+        [alt]="image.alt"
+        [width]="image.width"
+        [height]="image.height"
+      />
+    } @else {
+      <div class="project-visual" [class]="item.visual" aria-hidden="true">
+        <svg viewBox="0 0 260 140" fill="none">
+          @switch (item.visual) {
+            @case ('nodes') {
+              <path
+                d="m30 91 60-55 82 3 60 58-78 23L30 91Zm60-55 64 84 18-81M30 91l142-52 60 58L90 36m64 84 78-23"
+              />
+              <path class="soft" d="M18 70h224M130 12v116m-82-8h165" />
+              <circle cx="90" cy="36" r="5" />
+              <circle cx="30" cy="91" r="4" />
+              <circle cx="172" cy="39" r="5" />
+              <circle cx="154" cy="120" r="4" />
+              <circle cx="232" cy="97" r="4" />
+              <circle cx="130" cy="69" r="8" />
+            }
+            @case ('layers') {
+              <path class="soft" d="M36 48v54m94-84v112m94-82v54" />
+              <path
+                d="m36 98 94-36 94 36-94 36-94-36Zm0-24 94-36 94 36-94 36-94-36Zm0-24 94-36 94 36-94 36-94-36Z"
+              />
+              <path d="m77 46 54-20 52 20-53 22-53-22Zm21 0 33-12 31 12-32 13-32-13Z" />
+            }
+            @case ('modules') {
+              <path class="soft" d="M43 108h182M60 125l133-79m-92 90 122-72" />
+              <path
+                d="m130 12 38 22v43l-38 22-38-22V34Zm-38 22 38 22 38-22m-38 22v43M92 46l-33 19v43l38 22 38-22v-9M59 65l38 22 14-8m-14 8v43m71-82 34 20v44l-38 22-37-21m37-20 38-25m-38 25v41m-26-56 26 15"
+              />
+            }
+          }
+        </svg>
+      </div>
+    }
+  </div>
+  <p class="project-description">{{ item.description }}</p>
+  @if (item.achievements; as achievements) {
+    <div class="achievements">
+      @for (achievement of achievements; track achievement.title) {
+        <div>
+          <p class="eyebrow">{{ achievement.title }}</p>
+          <p>
+            <strong>{{ achievement.value }}</strong> {{ achievement.text }}
+          </p>
+        </div>
+      }
+    </div>
+  }
+  <ul class="tags" aria-label="Tecnologias e práticas">
+    @for (tag of item.stack; track tag) {
+      <li>{{ tag }}</li>
+    }
+  </ul>
+  <details class="technical-details">
+    <summary [attr.aria-label]="'Detalhes de engenharia de ' + item.name">
+      Detalhes de engenharia
+    </summary>
+    <dl>
+      @for (detail of item.details; track detail.title) {
+        <div>
+          <dt>{{ detail.title }}</dt>
+          <dd>{{ detail.text }}</dd>
+        </div>
+      }
+    </dl>
+  </details>
+  @if (item.repository || item.demo) {
+    <div class="actions project-links">
+      @if (item.repository) {
+        <a class="text-link" [href]="item.repository">Repositório de {{ item.name }} ↗</a>
+      }
+      @if (item.demo) {
+        <a class="text-link" [href]="item.demo">Demonstração de {{ item.name }} ↗</a>
+      }
+    </div>
+  }
+</article>

@@ -6,6 +6,7 @@ import {
   ElementRef,
   inject,
   input,
+  output,
   viewChild,
 } from '@angular/core';
 
@@ -16,6 +17,7 @@ import {
 })
 export class HeroScene {
   readonly paused = input(false);
+  readonly settled = output<void>();
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly destroyRef = inject(DestroyRef);
   private update = () => {};
@@ -26,28 +28,12 @@ export class HeroScene {
       this.update();
     });
     afterNextRender(() => {
-      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const desktop = window.matchMedia('(min-width: 900px)');
-      if (typeof IntersectionObserver === 'undefined' || typeof ResizeObserver === 'undefined') {
-        return;
-      }
-
       const canvas = this.canvas().nativeElement;
       let visible = false;
       let loading = false;
       let context: WebGL2RenderingContext | null = null;
       let scene: ReturnType<typeof import('./orbital-renderer').createOrbitalRenderer>;
-      const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
-        .connection;
-      const lowPower = navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4;
-      const eligible = () =>
-        visible &&
-        !document.hidden &&
-        !motion.matches &&
-        desktop.matches &&
-        !connection?.saveData &&
-        !lowPower &&
-        !this.paused();
+      const eligible = () => visible && !document.hidden && !this.paused();
 
       const sync = async () => {
         if (!eligible()) {
@@ -68,16 +54,20 @@ export class HeroScene {
             antialias: true,
             powerPreference: 'low-power',
           });
-          if (!context) return;
+          if (!context) {
+            this.settled.emit();
+            return;
+          }
           const { createOrbitalRenderer } = await import('./orbital-renderer');
           if (!context) return;
-          scene = createOrbitalRenderer(canvas, context);
+          scene = createOrbitalRenderer(canvas, context, () => this.settled.emit());
           context = null;
           scene?.setRunning(eligible());
         } catch {
           context?.getExtension('WEBGL_lose_context')?.loseContext();
           context = null;
           // The illustration underneath remains available if rendering cannot start.
+          if (!this.destroyRef.destroyed) this.settled.emit();
         }
       };
 
@@ -88,16 +78,12 @@ export class HeroScene {
       const update = () => void sync();
       this.update = update;
       observer.observe(canvas);
-      motion.addEventListener('change', update);
-      desktop.addEventListener('change', update);
       document.addEventListener('visibilitychange', update);
 
       this.destroyRef.onDestroy(() => {
         context?.getExtension('WEBGL_lose_context')?.loseContext();
         context = null;
         observer.disconnect();
-        motion.removeEventListener('change', update);
-        desktop.removeEventListener('change', update);
         document.removeEventListener('visibilitychange', update);
         scene?.dispose();
       });

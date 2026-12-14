@@ -30,12 +30,14 @@ Para testar o artefato localmente com Python 3, execute `python -m http.server 8
 - `src/app/portfolio/portfolio.data.ts` contém o perfil, contatos, experiências, projetos, competências, formação, certificações e voluntariado. As métricas ficam nos registros de origem, com a descrição do que foi medido.
 - `src/app/portfolio/portfolio.*` reúne o layout, a navegação e o progresso de leitura. `hero.*`, `project-case.*`, `hero-scene.ts` e `orbital-renderer.ts` concentram a apresentação do Hero, os estudos de caso e a cena WebGL.
 - `src/styles.scss` concentra a paleta, fontes locais, estilos responsivos e movimento. `src/index.html` contém os metadados da página.
-- **Retrato.** Substitua `public/images/profile.png` para atualizar a foto do Hero. Ajuste `--portrait-position` em `.portrait` para configurar o recorte. Em caso de falha de carregamento, o Hero exibe um monograma em texto.
+- **Retrato.** A foto servida no Hero é `public/images/profile.webp`, derivada do original `profile.png`. Para atualizá-la, substitua a versão WebP ou aponte `assets.portrait.src` para outro arquivo. Ajuste `--portrait-position` em `.portrait` para configurar o recorte. Em caso de falha de carregamento, o Hero exibe um monograma em texto.
 - **Currículo.** Substitua `public/documents/curriculo-vini-santos.pdf` pelo PDF original atualizado. O caminho e o nome do download ficam em `assets.resume`. Gere um novo build após atualizar o arquivo. Se precisar remover o currículo, deixe `assets.resume.path` vazio para ocultar os links.
 - **Projetos.** Acrescente uma entrada a `projects`. Os campos `image` (caminho em `public/`, dimensões e texto alternativo), `repository` e `demo` são opcionais. Os grafismos atuais representam conceitos de engenharia.
 - **Certificações.** Edite `certifications`. Adicione `asset` e `verification` quando houver arquivo ou URL oficial.
 
 ## Acessibilidade e desempenho
+
+O retrato e a ilustração SVG ocupam posições fixas na composição do Hero desde o HTML inicial. Se a foto ou o primeiro quadro WebGL demorarem, um indicador aparece apenas na área visual. Os limites ficam em `assets.visualLoading` e o padrão é exibir após 220 ms e dispensar em até 3 s. O indicador pode aparecer uma vez por sessão da aba. Os estudos de caso permanecem no HTML pré-renderizado e hidratam ao entrar na área visível.
 
 A navegação usa âncoras e links nativos, indicadores visíveis de foco, menu móvel com Escape, detalhes expansíveis por teclado e retorno acessível ao copiar o e-mail. A área de transferência depende de HTTPS ou localhost. Os canais externos seguem as configurações do navegador e do dispositivo.
 

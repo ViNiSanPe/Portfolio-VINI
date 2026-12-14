@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,6 +15,7 @@ const mediaQuery = () => ({
 });
 
 beforeEach(() => {
+  TestBed.configureTestingModule({ deferBlockBehavior: DeferBlockBehavior.Manual });
   vi.stubGlobal('matchMedia', vi.fn(mediaQuery));
 });
 
@@ -34,8 +35,11 @@ describe('Portfólio', () => {
   it('abre a página pela rota principal e apresenta o nome e a ordem editorial', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
     const harness = await RouterTestingHarness.create('/');
+    for (const block of await harness.fixture.getDeferBlocks()) {
+      await block.render(DeferBlockState.Complete);
+    }
     const page = harness.routeNativeElement;
-    expect(page?.querySelector('h1')?.textContent?.trim()).toBe('Vini dos Santos');
+    expect(page?.querySelector('h1')?.textContent?.trim()).toBe('VINI dos Santos');
     expect(page?.querySelector('.page-timeline section')?.id).toBe('sobre');
     expect(page?.textContent).toContain('Representa Online');
     expect(page?.textContent).toContain('Fleet Force');

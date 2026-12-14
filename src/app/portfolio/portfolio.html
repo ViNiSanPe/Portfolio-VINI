@@ -1,4 +1,4 @@
-<div class="site" [class.motion-paused]="motionPaused()">
+<div class="site" [class.motion-paused]="motionPaused() || pageHidden()">
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
   <header #header class="site-header" (keydown.escape)="closeMenu(true)">
     <div class="shell header-layout">
@@ -163,7 +163,18 @@
           </h2>
           <div class="project-list">
             @for (project of projects; track project.name) {
-              <app-project-case [project]="project" />
+              @defer (on viewport; prefetch on idle; hydrate on viewport) {
+                <app-project-case [project]="project" />
+              } @placeholder {
+                <div class="project-deferred" aria-hidden="true"></div>
+              } @loading (after 220ms) {
+                <div class="project-deferred" role="status">Carregando {{ project.name }}…</div>
+              } @error {
+                <article class="project-case">
+                  <h3>{{ project.name }}</h3>
+                  <p>{{ project.description }}</p>
+                </article>
+              }
             }
           </div>
         </div>

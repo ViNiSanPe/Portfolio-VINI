@@ -38,12 +38,13 @@ interface Certification {
 }
 
 export const assets = {
-  portrait: { src: 'images/profile.png', alt: 'Retrato de Vini dos Santos' },
+  portrait: { src: 'images/profile.webp', alt: 'Retrato de Vini dos Santos' },
   resume: {
     path: 'documents/curriculo-vini-santos.pdf',
     filename: 'Vini_Santos_Software_Engineering_AI_CV.pdf',
   },
   enableThree: true,
+  visualLoading: { delayMs: 220, timeoutMs: 3000 },
 };
 
 export const profile = {

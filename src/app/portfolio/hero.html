@@ -1,9 +1,7 @@
 <section class="hero shell" id="inicio" aria-labelledby="hero-title">
   <div class="hero-content">
     <p class="eyebrow hero-label"><span aria-hidden="true"></span>{{ profile.label }}</p>
-    <h1 id="hero-title">
-      VINI <em>dos Santos</em>
-    </h1>
+    <h1 id="hero-title">VINI <em>dos Santos</em></h1>
     <p class="hero-role">{{ profile.title }}</p>
     <p class="hero-description">{{ profile.introduction }}</p>
     <div class="actions">
@@ -33,7 +31,7 @@
       </a>
     </div>
   </div>
-  <div class="hero-visual">
+  <div class="hero-visual" #visual>
     <div class="visual-grid" aria-hidden="true"></div>
     <svg class="orbital-drawing" viewBox="0 0 600 600" fill="none" aria-hidden="true">
       <defs>
@@ -102,23 +100,30 @@
         <path d="m526 349 9 10-9 10-9-10Zm-9 10h18" />
       </g>
     </svg>
-    @if (assets.enableThree) {
-      @defer (on idle) {
-        <app-hero-scene [paused]="paused()" />
+    @if (sceneAllowed()) {
+      @defer (on viewport(visual); prefetch on idle) {
+        <app-hero-scene [paused]="paused()" (settled)="sceneReady.set(true)" />
+      } @error {
+        <span #sceneImportFailed hidden></span>
       }
     }
     <div class="portrait">
       @if (!portraitMissing()) {
         <img
+          #portraitImage
           [ngSrc]="assets.portrait.src"
           [alt]="assets.portrait.alt"
           fill
           priority
-          (error)="portraitMissing.set(true)"
+          (load)="portraitReady.set(true)"
+          (error)="onPortraitError()"
         />
       } @else {
         <span class="portrait-monogram" aria-hidden="true">VS<span>.</span></span>
       }
+    </div>
+    <div class="hero-loader" [class.is-visible]="loaderVisible()" aria-hidden="true">
+      <span></span>
     </div>
   </div>
   <div class="hero-bottom">

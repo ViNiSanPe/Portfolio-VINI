@@ -15,10 +15,15 @@ import {
   WireframeGeometry,
 } from 'three';
 
-export function createOrbitalRenderer(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
+export function createOrbitalRenderer(
+  canvas: HTMLCanvasElement,
+  context: WebGL2RenderingContext,
+  onSettled: () => void,
+) {
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
   renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  const pixelRatioLimit = navigator.hardwareConcurrency <= 6 ? 1 : 1.5;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelRatioLimit));
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(38, 1, 0.1, 50);
@@ -81,6 +86,7 @@ export function createOrbitalRenderer(canvas: HTMLCanvasElement, context: WebGL2
   let pointerX = 0;
   let pointerY = 0;
   let contextLost = false;
+  let firstFrame = true;
   const parent = canvas.parentElement?.parentElement;
 
   const resize = () => {
@@ -118,12 +124,22 @@ export function createOrbitalRenderer(canvas: HTMLCanvasElement, context: WebGL2
       ring.rotation.y = index * 0.55 + elapsed * (0.12 - index * 0.025);
       ring.rotation.z = index * 1.12 + elapsed * 0.065;
     });
-    renderer.render(scene, camera);
+    try {
+      renderer.render(scene, camera);
+    } catch {
+      onContextLost();
+      return;
+    }
+    if (firstFrame) {
+      firstFrame = false;
+      canvas.classList.add('is-running');
+      onSettled();
+    }
     frame = requestAnimationFrame(render);
   };
 
   const setRunning = (running: boolean) => {
-    canvas.classList.toggle('is-running', running && !contextLost);
+    canvas.classList.toggle('is-running', running && !contextLost && !firstFrame);
     if (running && !contextLost) {
       if (!frame) frame = requestAnimationFrame(render);
     } else {
@@ -135,6 +151,7 @@ export function createOrbitalRenderer(canvas: HTMLCanvasElement, context: WebGL2
   const onContextLost = () => {
     contextLost = true;
     setRunning(false);
+    if (firstFrame) onSettled();
   };
 
   canvas.addEventListener('webglcontextlost', onContextLost);

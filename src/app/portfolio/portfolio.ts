@@ -46,6 +46,7 @@ export class Portfolio {
   protected readonly menuOpen = signal(false);
   protected readonly motionPaused = signal(false);
   protected readonly reducedMotion = signal(false);
+  protected readonly pageHidden = signal(false);
   protected readonly resume = assets.resume.path ? assets.resume : null;
   protected readonly copyStatus = signal('');
   protected readonly toggleMotion = (paused: boolean) => !paused;
@@ -105,6 +106,7 @@ export class Portfolio {
     };
 
     const observeMotion = () => this.reducedMotion.set(reducedMotion.matches);
+    const observeVisibility = () => this.pageHidden.set(document.hidden);
     const closeDesktopMenu = () => this.closeMenu();
     const observer =
       typeof IntersectionObserver === 'undefined'
@@ -127,8 +129,10 @@ export class Portfolio {
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     reducedMotion.addEventListener('change', observeMotion);
+    document.addEventListener('visibilitychange', observeVisibility);
     compact.addEventListener('change', closeDesktopMenu);
     observeMotion();
+    observeVisibility();
     const targetId = window.location.hash.slice(1);
     if (targetId) {
       const target = document.getElementById(targetId);
@@ -142,6 +146,7 @@ export class Portfolio {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       reducedMotion.removeEventListener('change', observeMotion);
+      document.removeEventListener('visibilitychange', observeVisibility);
       compact.removeEventListener('change', closeDesktopMenu);
     });
   }

@@ -365,6 +365,53 @@ app-hero-scene canvas {
 .hero:not(.in-view) .scroll-icon::after {
   animation-play-state: paused;
 }
+.hero-loader {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 8%;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+  perspective: 4rem;
+
+  span {
+    width: 1.65rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--gold);
+    background: var(--green);
+    box-shadow: 0 0 0 4px var(--blue);
+    transform: rotate(45deg);
+    animation: loader-orbit 1.4s linear infinite paused;
+  }
+  &.is-visible {
+    opacity: 1;
+    span {
+      animation-play-state: running;
+    }
+  }
+}
+.hero:not(.in-view) .hero-loader {
+  opacity: 0;
+  span {
+    animation-play-state: paused;
+  }
+}
+@keyframes loader-orbit {
+  from {
+    transform: rotate(45deg) rotateY(0deg);
+  }
+  to {
+    transform: rotate(45deg) rotateY(360deg);
+  }
+}
+.project-deferred {
+  min-height: 18rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+}
 app-hero-scene {
   display: block;
   pointer-events: none;

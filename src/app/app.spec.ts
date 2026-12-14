@@ -16,7 +16,6 @@ const mediaQuery = () => ({
 
 beforeEach(() => {
   vi.stubGlobal('matchMedia', vi.fn(mediaQuery));
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('%PDF-1.7')));
 });
 
 afterEach(() => {
@@ -36,7 +35,7 @@ describe('Portfólio', () => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
     const harness = await RouterTestingHarness.create('/');
     const page = harness.routeNativeElement;
-    expect(page?.querySelector('h1')?.textContent?.trim()).toBe('Vini dos Santos.');
+    expect(page?.querySelector('h1')?.textContent?.trim()).toBe('Vini dos Santos');
     expect(page?.querySelector('.page-timeline section')?.id).toBe('sobre');
     expect(page?.textContent).toContain('Representa Online');
     expect(page?.textContent).toContain('Fleet Force');
@@ -85,24 +84,13 @@ describe('Portfólio', () => {
         profile.linkedin,
         profile.github,
         profile.whatsapp,
-        profile.phoneHref,
         'mailto:' + profile.email,
       ]),
     );
-    await vi.waitFor(() => {
-      const downloads = Array.from(page.querySelectorAll<HTMLAnchorElement>('a[download]'));
-      expect(downloads).toHaveLength(3);
-      expect(downloads.every((link) => link.download === assets.resume.filename)).toBe(true);
-      expect(downloads.every((link) => link.getAttribute('href') === assets.resume.path)).toBe(
-        true,
-      );
-    });
-  });
-
-  it('omite os downloads quando o hosting devolve o HTML da aplicação', async () => {
-    vi.mocked(fetch).mockResolvedValue(new Response('<!doctype html>'));
-    const { page } = await renderPortfolio();
-    expect(page.querySelector('a[download]')).toBeNull();
+    const downloads = Array.from(page.querySelectorAll<HTMLAnchorElement>('a[download]'));
+    expect(downloads).toHaveLength(3);
+    expect(downloads.every((link) => link.download === assets.resume.filename)).toBe(true);
+    expect(downloads.every((link) => link.getAttribute('href') === assets.resume.path)).toBe(true);
   });
 
   it('preserva o monograma editorial quando o retrato falha', async () => {

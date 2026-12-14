@@ -46,7 +46,7 @@ export class Portfolio {
   protected readonly menuOpen = signal(false);
   protected readonly motionPaused = signal(false);
   protected readonly reducedMotion = signal(false);
-  protected readonly resume = signal<typeof assets.resume | null>(null);
+  protected readonly resume = assets.resume.path ? assets.resume : null;
   protected readonly copyStatus = signal('');
   protected readonly toggleMotion = (paused: boolean) => !paused;
 
@@ -57,10 +57,7 @@ export class Portfolio {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
-    afterNextRender(() => {
-      this.observePage();
-      void this.checkResume();
-    });
+    afterNextRender(() => this.observePage());
   }
 
   protected closeMenu(restoreFocus = false) {
@@ -78,38 +75,6 @@ export class Portfolio {
       this.copyStatus.set(
         'Não foi possível copiar automaticamente. Selecione o endereço acima para copiá-lo.',
       );
-    }
-  }
-
-  private async checkResume() {
-    if (!assets.resume.path) return;
-
-    const controller = new AbortController();
-    this.destroyRef.onDestroy(() => controller.abort());
-    try {
-      const response = await fetch(assets.resume.path, {
-        headers: { Range: 'bytes=0-4' },
-        signal: controller.signal,
-      });
-      if (!response.ok || !response.body) return;
-
-      const reader = response.body.getReader();
-      try {
-        const decoder = new TextDecoder();
-        let signature = '';
-        while (signature.length < 5) {
-          const chunk = await reader.read();
-          if (chunk.done) break;
-          signature += decoder.decode(chunk.value.subarray(0, 5 - signature.length));
-        }
-        if (signature === '%PDF-') {
-          this.resume.set(assets.resume);
-        }
-      } finally {
-        await reader.cancel();
-      }
-    } catch {
-      // Download actions are only shown when the configured file is available.
     }
   }
 
@@ -156,7 +121,9 @@ export class Portfolio {
             { threshold: 0.1 },
           );
 
-    sections.forEach((section) => observer?.observe(section));
+    this.host.nativeElement
+      .querySelectorAll('[data-section], .hero')
+      .forEach((section) => observer?.observe(section));
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     reducedMotion.addEventListener('change', observeMotion);

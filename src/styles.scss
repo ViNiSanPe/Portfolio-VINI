@@ -361,6 +361,10 @@ app-hero-scene canvas {
   transform-origin: 50% 50%;
   animation: orbit 80s linear infinite;
 }
+.hero:not(.in-view) .orbit-ellipses,
+.hero:not(.in-view) .scroll-icon::after {
+  animation-play-state: paused;
+}
 app-hero-scene {
   display: block;
   pointer-events: none;

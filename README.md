@@ -15,7 +15,15 @@ npm test -- --watch=false
 npm run build
 ```
 
-O servidor de desenvolvimento abre em `http://localhost:4200`. Hospede o conteúdo de `dist/vspportfolio3/browser/` em um serviço de arquivos estáticos. Para publicar em um subdiretório, use o `--base-href /subdiretorio/` correspondente. Toda a renderização acontece no navegador. SSR, SSG, prerenderização e hidratação estão fora do escopo desta versão.
+O servidor de desenvolvimento abre em `http://localhost:4200`.
+
+## Build estático e publicação
+
+O Angular pré-renderiza a rota `/` durante `npm run build`. O HTML inicial contém o conteúdo do portfólio e os links de currículo. No navegador, o Angular hidrata esse HTML com as interações e a reprodução de eventos padrão.
+
+Publique somente o conteúdo de `dist/vspportfolio3/browser/`. Configure o host para servir `index.html` em `/` e os demais arquivos nos seus respectivos caminhos. A hospedagem precisa apenas servir arquivos estáticos. Para publicar em um subdiretório, gere o build com `npm run build -- --base-href /subdiretorio/`.
+
+Para testar o artefato localmente com Python 3, execute `python -m http.server 8080 --directory dist/vspportfolio3/browser` e abra `http://localhost:8080`.
 
 ## Estrutura e atualizações
 
@@ -23,7 +31,7 @@ O servidor de desenvolvimento abre em `http://localhost:4200`. Hospede o conteú
 - `src/app/portfolio/portfolio.*` reúne o layout, a navegação e o progresso de leitura. `hero.*`, `project-case.*`, `hero-scene.ts` e `orbital-renderer.ts` concentram a apresentação do Hero, os estudos de caso e a cena WebGL.
 - `src/styles.scss` concentra a paleta, fontes locais, estilos responsivos e movimento. `src/index.html` contém os metadados da página.
 - **Retrato.** Substitua `public/images/profile.png` para atualizar a foto do Hero. Ajuste `--portrait-position` em `.portrait` para configurar o recorte. Em caso de falha de carregamento, o Hero exibe um monograma em texto.
-- **Currículo.** Substitua `public/documents/curriculo-vini-santos.pdf` pelo PDF original atualizado. O caminho e o nome do download ficam em `assets.resume`. Os botões aparecem após a verificação da assinatura do PDF. O hosting pode responder com o PDF inteiro ou aceitar a requisição de intervalo de bytes.
+- **Currículo.** Substitua `public/documents/curriculo-vini-santos.pdf` pelo PDF original atualizado. O caminho e o nome do download ficam em `assets.resume`. Gere um novo build após atualizar o arquivo. Se precisar remover o currículo, deixe `assets.resume.path` vazio para ocultar os links.
 - **Projetos.** Acrescente uma entrada a `projects`. Os campos `image` (caminho em `public/`, dimensões e texto alternativo), `repository` e `demo` são opcionais. Os grafismos atuais representam conceitos de engenharia.
 - **Certificações.** Edite `certifications`. Adicione `asset` e `verification` quando houver arquivo ou URL oficial.
 

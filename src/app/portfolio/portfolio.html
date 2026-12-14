@@ -31,7 +31,7 @@
           >
         }
       </nav>
-      @if (resume(); as file) {
+      @if (resume; as file) {
         <a class="header-resume" [href]="file.path" [download]="file.filename">
           Currículo
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -43,7 +43,7 @@
   </header>
 
   <main id="conteudo" tabindex="-1">
-    <app-hero [resume]="resume()" [paused]="motionPaused()" />
+    <app-hero [resume]="resume" [paused]="motionPaused()" />
     <div class="page-timeline" #timeline>
       <div class="timeline-track shell" aria-hidden="true"><div></div></div>
 
@@ -363,7 +363,7 @@
                 <li><a [href]="profile.linkedin">LinkedIn ↗</a></li>
                 <li><a [href]="profile.github">GitHub ↗</a></li>
                 <li><a [href]="profile.whatsapp">WhatsApp ↗</a></li>
-                @if (resume(); as file) {
+                @if (resume; as file) {
                   <li><a [href]="file.path" [download]="file.filename">Baixar currículo ↓</a></li>
                 }
               </ul>

@@ -35,7 +35,7 @@ export class HeroScene {
       const canvas = this.canvas().nativeElement;
       let visible = false;
       let loading = false;
-      let stopped = false;
+      let context: WebGL2RenderingContext | null = null;
       let scene: ReturnType<typeof import('./orbital-renderer').createOrbitalRenderer>;
       const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
         .connection;
@@ -63,17 +63,20 @@ export class HeroScene {
 
         loading = true;
         try {
-          const webgl = canvas.getContext('webgl2', {
+          context = canvas.getContext('webgl2', {
             alpha: true,
             antialias: true,
             powerPreference: 'low-power',
           });
-          if (!webgl) return;
+          if (!context) return;
           const { createOrbitalRenderer } = await import('./orbital-renderer');
-          if (stopped) return;
-          scene = createOrbitalRenderer(canvas, webgl);
+          if (!context) return;
+          scene = createOrbitalRenderer(canvas, context);
+          context = null;
           scene?.setRunning(eligible());
         } catch {
+          context?.getExtension('WEBGL_lose_context')?.loseContext();
+          context = null;
           // The illustration underneath remains available if rendering cannot start.
         }
       };
@@ -90,7 +93,8 @@ export class HeroScene {
       document.addEventListener('visibilitychange', update);
 
       this.destroyRef.onDestroy(() => {
-        stopped = true;
+        context?.getExtension('WEBGL_lose_context')?.loseContext();
+        context = null;
         observer.disconnect();
         motion.removeEventListener('change', update);
         desktop.removeEventListener('change', update);

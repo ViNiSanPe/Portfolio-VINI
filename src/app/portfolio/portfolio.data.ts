@@ -44,7 +44,6 @@ export const assets = {
     filename: 'Vini_Santos_Software_Engineering_AI_CV.pdf',
   },
   enableThree: true,
-  visualLoading: { delayMs: 220, timeoutMs: 3000 },
 };
 
 export const profile = {

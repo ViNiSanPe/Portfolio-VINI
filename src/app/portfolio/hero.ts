@@ -2,7 +2,6 @@ import { NgOptimizedImage } from '@angular/common';
 import {
   afterNextRender,
   Component,
-  computed,
   DestroyRef,
   effect,
   ElementRef,
@@ -26,23 +25,29 @@ export class Hero {
   protected readonly assets = assets;
   protected readonly portraitMissing = signal(false);
   protected readonly portraitReady = signal(false);
-  protected readonly sceneAllowed = signal(false);
+  protected readonly sceneAllowed = signal<boolean | null>(null);
   protected readonly sceneReady = signal(false);
-  protected readonly loaderVisible = signal(false);
-  protected readonly sceneImportFailed = viewChild('sceneImportFailed');
+  protected readonly sceneUnavailable = viewChild('sceneUnavailable');
 
   private readonly portrait = viewChild<ElementRef<HTMLImageElement>>('portraitImage');
   private readonly destroyRef = inject(DestroyRef);
-  private readonly visualsReady = computed(
-    () =>
-      this.portraitReady() &&
-      (!this.sceneAllowed() || this.paused() || this.sceneReady() || this.sceneImportFailed()),
-  );
-  private finishLoading = () => {};
-
+  private introReleased = false;
   constructor() {
     effect(() => {
-      if (this.visualsReady()) this.finishLoading();
+      if (this.introReleased) return;
+      const allowScene = this.sceneAllowed();
+      if (allowScene === null || !(this.portraitReady() || this.portraitMissing())) return;
+      if (allowScene && !this.paused() && !this.sceneReady() && !this.sceneUnavailable()) return;
+
+      const intro = document.querySelector('.site-preloader')?.getAnimations?.()[0];
+      const timeout = intro?.effect?.getTiming().delay;
+      const elapsed = intro?.currentTime;
+      if (!intro || timeout === undefined || typeof elapsed !== 'number' || elapsed >= timeout) {
+        return;
+      }
+      // Advance the existing CSS animation's hold while keeping at least one second visible.
+      this.introReleased = true;
+      intro.currentTime = Math.max(elapsed, timeout - Math.max(0, 1000 - elapsed));
     });
 
     afterNextRender({
@@ -72,46 +77,10 @@ export class Hero {
 
         const image = this.portrait()?.nativeElement;
         if (image?.complete && image.getAttribute('src')) {
-          if (!image.naturalWidth) this.portraitMissing.set(true);
-          this.portraitReady.set(true);
+          this.portraitReady.set(image.naturalWidth > 0);
+          this.portraitMissing.set(!image.naturalWidth);
         }
-
-        const visitKey = 'portfolio-hero-loader-shown';
-        const visitStorage = (() => {
-          try {
-            return sessionStorage.getItem(visitKey) ? null : sessionStorage;
-          } catch {
-            return undefined;
-          }
-        })();
-        if (visitStorage === null) return;
-
-        const showTimer = window.setTimeout(() => {
-          if (!document.hidden && !this.visualsReady()) {
-            this.loaderVisible.set(true);
-            try {
-              visitStorage?.setItem(visitKey, '1');
-            } catch {
-              // Storage can be disabled by browser settings.
-            }
-          }
-        }, assets.visualLoading.delayMs);
-        const timeout = window.setTimeout(
-          () => this.finishLoading(),
-          assets.visualLoading.timeoutMs,
-        );
-        this.finishLoading = () => {
-          window.clearTimeout(showTimer);
-          window.clearTimeout(timeout);
-          this.loaderVisible.set(false);
-        };
-        this.destroyRef.onDestroy(this.finishLoading);
       },
     });
-  }
-
-  protected onPortraitError() {
-    this.portraitMissing.set(true);
-    this.portraitReady.set(true);
   }
 }

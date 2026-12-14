@@ -18,8 +18,117 @@
       content="Engenharia de software, arquitetura e formação em Inteligência Artificial. Conheça a experiência profissional e os projetos de Vini dos Santos."
     />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <style>
+      :root {
+        --intro-duration: 3s;
+      }
+      .site-preloader {
+        position: fixed;
+        z-index: 9;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 1.5rem;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse at center,
+          var(--green, #11180f),
+          var(--blue, #0c1e27) 70%
+        );
+        color: var(--gold, #e1993a);
+        font: 500 0.75rem/1.4 var(--mono, monospace);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        animation: intro-exit 300ms ease clamp(3s, var(--intro-duration), 5s) forwards;
+      }
+      .site-preloader-mark {
+        --cell: clamp(2.75rem, 8vw, 4rem);
+        display: grid;
+        place-items: center;
+        inline-size: calc(var(--cell) * 1.6);
+        aspect-ratio: 1;
+        perspective: 15rem;
+        background: radial-gradient(circle, #e1993a33, transparent 65%);
+      }
+      .site-preloader-cube {
+        position: relative;
+        inline-size: var(--cell);
+        aspect-ratio: 1;
+        transform-style: preserve-3d;
+        transform: rotateX(-27deg) rotateY(36deg);
+        animation: intro-orbit 5s linear infinite;
+      }
+      .site-preloader-cube > span {
+        position: absolute;
+        inset: 0;
+        transform: var(--face) translateZ(calc(var(--cell) / 2));
+        border: 1px solid currentColor;
+        background:
+          linear-gradient(90deg, transparent 49%, #e1993a55 50%, transparent 51%),
+          linear-gradient(0deg, transparent 49%, #e1993a55 50%, transparent 51%),
+          linear-gradient(140deg, #e1993a29, #11180f33);
+        box-shadow: inset 0 0 0 4px #0c1e2766;
+      }
+      .site-preloader-cube > span::before {
+        position: absolute;
+        inset: 27%;
+        border: 1px solid #e1993a80;
+        transform: rotate(45deg);
+        content: '';
+      }
+      .site-preloader-core {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: #f1f1eb;
+        text-shadow: 0 0 0.7rem #e1993a;
+        font-weight: 700;
+      }
+      body:has(:focus-visible) .site-preloader {
+        background: transparent;
+        justify-content: end;
+        align-content: end;
+        margin: 1rem;
+      }
+      @keyframes intro-exit {
+        to {
+          opacity: 0;
+          visibility: hidden;
+          display: none;
+        }
+      }
+      @keyframes intro-orbit {
+        to {
+          transform: rotateX(-27deg) rotateY(396deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .site-preloader {
+          animation-duration: 0s;
+        }
+        .site-preloader-cube {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div class="site-preloader" aria-hidden="true">
+      <span class="site-preloader-mark">
+        <span class="site-preloader-cube">
+          <span style="--face: rotateY(0deg)"></span>
+          <span style="--face: rotateY(90deg)"></span>
+          <span style="--face: rotateY(180deg)"></span>
+          <span style="--face: rotateY(270deg)"></span>
+          <span style="--face: rotateX(90deg)"></span>
+          <span style="--face: rotateX(-90deg)"></span>
+        </span>
+        <span class="site-preloader-core">VINI</span>
+      </span>
+      <span>Carregando</span>
+    </div>
     <app-root></app-root>
   </body>
 </html>

@@ -15,7 +15,6 @@ const mediaQuery = () => ({
 });
 
 beforeEach(() => {
-  TestBed.configureTestingModule({ deferBlockBehavior: DeferBlockBehavior.Manual });
   vi.stubGlobal('matchMedia', vi.fn(mediaQuery));
 });
 
@@ -26,20 +25,26 @@ afterEach(() => {
 
 describe('Portfólio', () => {
   async function renderPortfolio() {
-    await TestBed.configureTestingModule({ imports: [Portfolio] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [Portfolio],
+      deferBlockBehavior: DeferBlockBehavior.Manual,
+    }).compileComponents();
     const fixture = TestBed.createComponent(Portfolio);
     await fixture.whenStable();
     return { fixture, page: fixture.nativeElement as HTMLElement };
   }
 
   it('abre a página pela rota principal e apresenta o nome e a ordem editorial', async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes)],
+      deferBlockBehavior: DeferBlockBehavior.Manual,
+    });
     const harness = await RouterTestingHarness.create('/');
     for (const block of await harness.fixture.getDeferBlocks()) {
       await block.render(DeferBlockState.Complete);
     }
     const page = harness.routeNativeElement;
-    expect(page?.querySelector('h1')?.textContent?.trim()).toBe('VINI dos Santos');
+    expect(page?.querySelector('h1')?.textContent?.trim()).toBe('VINISANTOS');
     expect(page?.querySelector('.page-timeline section')?.id).toBe('sobre');
     expect(page?.textContent).toContain('Representa Online');
     expect(page?.textContent).toContain('Fleet Force');
@@ -104,7 +109,7 @@ describe('Portfólio', () => {
     page.querySelector('img')!.dispatchEvent(new Event('error'));
     await fixture.whenStable();
     expect(page.querySelector('img')).toBeNull();
-    expect(page.querySelector('.portrait-monogram')?.textContent).toBe('VS.');
+    expect(page.querySelector('.portrait-monogram')?.textContent).toBe('VINI');
   });
 
   it('renderiza imagem e links opcionais de um projeto e preserva os detalhes nativos', async () => {

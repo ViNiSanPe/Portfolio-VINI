@@ -37,7 +37,7 @@ Para testar o artefato localmente com Python 3, execute `python -m http.server 8
 
 ## Acessibilidade e desempenho
 
-O retrato e a ilustração SVG ocupam posições fixas na composição do Hero desde o HTML inicial. Se a foto ou o primeiro quadro WebGL demorarem, um indicador aparece apenas na área visual. Os limites ficam em `assets.visualLoading` e o padrão é exibir após 220 ms e dispensar em até 3 s. O indicador pode aparecer uma vez por sessão da aba. Os estudos de caso permanecem no HTML pré-renderizado e hidratam ao entrar na área visível.
+O indicador de abertura está no HTML inicial e reaparece sempre que a página é carregada ou recarregada. O indicador fica visível por pelo menos 1 segundo e sai quando o retrato e, em dispositivos compatíveis, o primeiro quadro WebGL estiverem prontos. O limite de segurança é de 3 segundos, definido em `--intro-duration` em `src/index.html`. A saída leva 300 ms e é imediata no modo de movimento reduzido. O conteúdo está disponível no HTML pré-renderizado, e o carregamento do Angular, da foto e do WebGL acontece em paralelo. Os estudos de caso hidratam ao entrar na área visível.
 
 A navegação usa âncoras e links nativos, indicadores visíveis de foco, menu móvel com Escape, detalhes expansíveis por teclado e retorno acessível ao copiar o e-mail. A área de transferência depende de HTTPS ou localhost. Os canais externos seguem as configurações do navegador e do dispositivo.
 

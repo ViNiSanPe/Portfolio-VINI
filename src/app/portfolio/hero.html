@@ -104,7 +104,7 @@
       @defer (on viewport(visual); prefetch on idle) {
         <app-hero-scene [paused]="paused()" (settled)="sceneReady.set(true)" />
       } @error {
-        <span #sceneImportFailed hidden></span>
+        <span #sceneUnavailable hidden></span>
       }
     }
     <div class="portrait">
@@ -116,14 +116,11 @@
           fill
           priority
           (load)="portraitReady.set(true)"
-          (error)="onPortraitError()"
+          (error)="portraitMissing.set(true)"
         />
       } @else {
-        <span class="portrait-monogram" aria-hidden="true">VS<span>.</span></span>
+        <span class="portrait-monogram" aria-hidden="true">VINI<span>.</span></span>
       }
-    </div>
-    <div class="hero-loader" [class.is-visible]="loaderVisible()" aria-hidden="true">
-      <span></span>
     </div>
   </div>
   <div class="hero-bottom">
